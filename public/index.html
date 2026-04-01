@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vault View</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy-block">
+          <p class="eyebrow">Internal Tooling</p>
+          <h1>Vault View</h1>
+          <p class="hero-copy">
+            Paste a connection string or enter the host, port, database,
+            username, and password manually. Once connected, the source shows up
+            instantly and your team can browse tables in a clean internal UI.
+          </p>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-card">
+            <div class="stat-label">Connections</div>
+            <div class="stat-value" id="databaseCountStat">0</div>
+            <div class="stat-copy">Configured plus live quick-connect sources</div>
+          </div>
+
+          <div class="hero-card">
+            <div class="stat-label">Page Rows</div>
+            <div class="stat-value" id="rowCountStat">0</div>
+            <div class="stat-copy">Rows loaded in the current table preview</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="sidebar">
+          <section class="panel connect-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-subtitle">Quick Connect</p>
+                <h2>Bring a database online</h2>
+              </div>
+              <div class="panel-badge">Runtime</div>
+            </div>
+
+            <form id="quickConnectForm" class="connect-form">
+              <label class="field">
+                <span>Connection Label</span>
+                <input
+                  id="labelInput"
+                  name="label"
+                  type="text"
+                  placeholder="Kollect Valley Prod"
+                  autocomplete="off"
+                />
+              </label>
+
+              <label class="field">
+                <span>Connection String</span>
+                <textarea
+                  id="connectionStringInput"
+                  name="connectionString"
+                  rows="3"
+                  placeholder="postgresql://user:password@192.168.2.12:5433/kollectvalley_prod"
+                ></textarea>
+              </label>
+
+              <div class="inline-divider">
+                <span>or enter it manually</span>
+              </div>
+
+              <div class="field-grid">
+                <label class="field">
+                  <span>Client</span>
+                  <select id="clientSelect" name="client">
+                    <option value="pg" selected>PostgreSQL</option>
+                    <option value="mssql">SQL Server</option>
+                    <option value="mysql2">MySQL</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Schema</span>
+                  <input
+                    id="schemaInput"
+                    name="schema"
+                    type="text"
+                    placeholder="public"
+                    autocomplete="off"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Host</span>
+                  <input
+                    id="hostInput"
+                    name="host"
+                    type="text"
+                    placeholder="192.168.2.12"
+                    autocomplete="off"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Port</span>
+                  <input
+                    id="portInput"
+                    name="port"
+                    type="number"
+                    placeholder="5433"
+                    autocomplete="off"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Database</span>
+                  <input
+                    id="databaseInput"
+                    name="database"
+                    type="text"
+                    placeholder="kollectvalley_prod"
+                    autocomplete="off"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Username</span>
+                  <input
+                    id="userInput"
+                    name="user"
+                    type="text"
+                    placeholder="kollectuser"
+                    autocomplete="off"
+                  />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Password</span>
+                <input
+                  id="passwordInput"
+                  name="password"
+                  type="password"
+                  placeholder="Enter password"
+                  autocomplete="off"
+                />
+              </label>
+
+              <button id="connectButton" class="primary-button" type="submit">
+                Connect and Browse
+              </button>
+            </form>
+
+            <div class="connect-note">
+              Paste a connection string for the fastest path. If you fill both
+              methods, the connection string is used first.
+            </div>
+          </section>
+
+          <section class="panel sources-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-subtitle">Database Sources</p>
+                <h2>Available connections</h2>
+              </div>
+              <button id="refreshSourcesButton" class="secondary-button" type="button">
+                Refresh
+              </button>
+            </div>
+
+            <div id="databaseList" class="database-list"></div>
+          </section>
+
+        </section>
+
+        <section class="panel viewer-panel">
+          <div class="viewer-toolbar">
+            <div>
+              <p class="panel-subtitle">Data Explorer</p>
+              <h2 id="tableHeading">Connect a database to begin</h2>
+              <div id="viewerSubheading" class="viewer-subheading">
+                Nothing connected yet.
+              </div>
+            </div>
+
+            <div class="viewer-actions">
+              <label class="field compact-field table-picker-field">
+                <span>Table</span>
+                <div id="tableCombobox" class="table-combobox">
+                  <div class="table-input-shell">
+                    <input
+                      id="tableSelect"
+                      type="text"
+                      placeholder="Search a table"
+                      autocomplete="off"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded="false"
+                    />
+                    <button
+                      id="tableToggleButton"
+                      class="table-toggle-button"
+                      type="button"
+                      aria-label="Show tables"
+                    >
+                      <span class="table-toggle-chevron"></span>
+                    </button>
+                  </div>
+
+                  <div id="tableDropdown" class="table-dropdown hidden">
+                    <div id="tableDropdownHint" class="table-dropdown-hint"></div>
+                    <div id="tableDropdownList" class="table-dropdown-list"></div>
+                  </div>
+                </div>
+              </label>
+
+              <button id="refreshRowsButton" class="secondary-button" type="button">
+                Refresh Data
+              </button>
+
+              <label class="field compact-field">
+                <span>Rows per page</span>
+                <select id="pageSizeSelect">
+                  <option value="25">25</option>
+                  <option value="50" selected>50</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div id="statusMessage" class="status-message">
+            Loading available sources...
+          </div>
+
+          <div id="tableMeta" class="table-meta hidden"></div>
+
+          <div id="viewerEmptyState" class="viewer-empty-state">
+            <div class="empty-stage">
+              <p class="panel-subtitle">Ready To Browse</p>
+              <h3>Connect, pick a table, and the preview lands here.</h3>
+              <p>
+                Use Quick Connect on the left with either a full connection
+                string or the manual PostgreSQL fields.
+              </p>
+            </div>
+
+            <div class="empty-grid">
+              <div class="empty-card">
+                <div class="empty-card-number">01</div>
+                <strong>Paste connection string</strong>
+                <span>`postgresql://user:password@host:5433/database`</span>
+              </div>
+              <div class="empty-card">
+                <div class="empty-card-number">02</div>
+                <strong>Or fill manual fields</strong>
+                <span>Host, port, database, username, password, schema.</span>
+              </div>
+              <div class="empty-card">
+                <div class="empty-card-number">03</div>
+                <strong>Select a table</strong>
+                <span>We fetch the table list, then page through live rows.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap hidden" id="tableWrap">
+            <table id="resultsTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div id="pagination" class="pagination hidden">
+            <button id="prevPageButton" type="button">Previous</button>
+            <span id="paginationLabel"></span>
+            <button id="nextPageButton" type="button">Next</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

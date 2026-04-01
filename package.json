@@ -1,0 +1,22 @@
+{
+  "name": "db-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple multi-database web viewer for internal company use.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "knex": "^3.1.0",
+    "mssql": "^11.0.1",
+    "mysql2": "^3.11.3",
+    "pg": "^8.13.1"
+  }
+}

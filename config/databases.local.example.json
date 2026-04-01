@@ -1,0 +1,29 @@
+[
+  {
+    "id": "hr-sql",
+    "label": "HR SQL Server",
+    "client": "mssql",
+    "host": "sqlserver.company.local",
+    "port": 1433,
+    "database": "HumanResources",
+    "user": "readonly_user",
+    "password": "replace-me",
+    "schema": "dbo",
+    "options": {
+      "encrypt": false,
+      "trustServerCertificate": true
+    }
+  },
+  {
+    "id": "analytics-pg",
+    "label": "Analytics PostgreSQL",
+    "client": "pg",
+    "host": "postgres.company.local",
+    "port": 5432,
+    "database": "analytics",
+    "user": "readonly_user",
+    "password": "replace-me",
+    "schema": "public",
+    "ssl": false
+  }
+]

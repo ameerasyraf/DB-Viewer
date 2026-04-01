@@ -1,0 +1,17 @@
+services:
+  db-viewer:
+    build:
+      context: .
+    command: npm run dev
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      DB_VIEWER_DATABASES_PATH: /app/config/databases.local.json
+      NODE_ENV: development
+    volumes:
+      - .:/app
+      - vault_view_node_modules:/app/node_modules
+
+volumes:
+  vault_view_node_modules:

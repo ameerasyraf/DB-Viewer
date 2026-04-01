@@ -1,0 +1,4 @@
+node_modules/
+.env
+config/databases.local.json
+npm-debug.log*
